@@ -1,0 +1,13 @@
+{
+  "name": "Super Mario Advance 4: Super Mario Bros. 3",
+  "target": "SuperMarioAdvance4Recomp",
+  "repository": "mstan/SuperMarioAdvance4Recomp",
+  "default_variant": "usa",
+  "variants": {
+    "usa": {
+      "rom_sha1": "532f3307021637474b6dd37da059ca360f612337",
+      "config": "game.toml"
+    }
+  },
+  "version": "0.0.10"
+}
