@@ -70,29 +70,36 @@ changed from the launcher.
 
 ## Building from source
 
-Windows development requires CMake, Ninja, MSYS2 MinGW64, and SDL2:
+Initialize the pinned engine, front end and their nested dependencies:
 
-```powershell
-git clone --recurse-submodules `
-  https://github.com/mstan/SuperMarioAdvance4Recomp.git
+```sh
+git clone --recurse-submodules https://github.com/mstan/SuperMarioAdvance4Recomp.git
 cd SuperMarioAdvance4Recomp
-
-cmake -S gbarecomp -B gbarecomp/build -G Ninja
-cmake --build gbarecomp/build --target gba_recompile
-pwsh tools/regen.ps1
-cmake -S . -B build -G Ninja
-cmake --build build --target SuperMarioAdvance4Recomp
 ```
 
-Generation requires the supported ROM revision and a retail GBA BIOS. Their
-identities and local development paths are documented in
-[`baserom.md`](baserom.md) and [`game.toml`](game.toml). ROM-derived generated
-code, copyrighted inputs, saves, and build output remain local and are never
-included in releases.
+Use Python 3.11+, CMake, Ninja, a C++20 compiler and SDL2/OpenGL development
+libraries. Windows builds use the MSYS2 MinGW64 toolchain. The engine's shared
+entry point validates the original inputs and pins, then generates guest code
+inside the build tree and builds the title:
 
-Contributors can run `pwsh tools/test-attract-fuzz.ps1` for the automated
-native acceptance routes and `pwsh tools/make_release.ps1 -Version 0.0.1` to
-build a sanitized Windows package.
+```sh
+python gbarecomp/tools/consumer_build.py --project-root . --rom <original.gba> --bios <gba_bios.bin> --build-dir build --profile quick --jobs 2
+```
+
+Supply the supported original ROM listed in `baserom.md` or the title config.
+The original file remains unchanged. The engine selects its native execution
+and rendering paths by default; LLE is a separate named engine build.
+
+To create a distributable from the default branch, use the shared release
+build and packager:
+
+```sh
+python gbarecomp/tools/consumer_build.py --project-root . --rom <original.gba> --bios <gba_bios.bin> --build-dir build-release --profile release --package --jobs 2
+```
+
+Packaging checks the release profile and stages the shared runtime, front end,
+licenses and title-owned data described by `release.json`. Original inputs,
+ROM-derived source, saves, caches and local paths stay out of the package.
 
 ## License
 

@@ -1,17 +1,8 @@
-#include <cstdio>
-#include <cstring>
-#include <string>
-#include <vector>
-
-#include "runtime.h"
+#include "game_entry.h"
 #include "runtime_arm.h"
 #include "smb3_extended_view.h"
 #include "smb3_entity_view.h"
-
-#if defined(GBAGAME_RECOMP_UI)
-#include "game_launcher_boot.h"
-#endif
-
+#include <cstdio>
 namespace {
 
 bool ram_matches_rom(uint32_t ram, uint32_t rom, uint32_t size) {
@@ -64,28 +55,10 @@ int dispatch_flash_stack_variant(uint32_t pc, int thumb) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
-    for (int i = 1; i < argc; ++i) {
-        if (std::strcmp(argv[i], "--help") == 0 ||
-            std::strcmp(argv[i], "-h") == 0) {
-            std::printf(
-                "SuperMarioAdvance4Recomp [--bios <path>] [--rom <path>] [game.toml]\n"
-                "\n"
-                "Windowed play opens the recomp-ui launcher first. "
-                "--no-launcher skips it\n"
-                "for one run; --launcher forces it past the persisted "
-                "skip-launcher setting.\n"
-                "Press Escape during play to open the in-game menu.\n");
-            return 0;
-        }
-    }
 
+namespace {
+void configure(gbarecomp::RunOptions& opts, bool mobile) {
     g_runtime_ram_dispatch_hook = &dispatch_flash_stack_variant;
-    if (!smb3::register_entity_view_state()) {
-        std::fprintf(stderr, "Unable to register the entity-view state provider.\n");
-        return 1;
-    }
-    gbarecomp::RunOptions opts;
     opts.launcher_game_version = GBARECOMP_GAME_VERSION;
     opts.builtin_game_name = "Super Mario Advance 4: Super Mario Bros. 3 (USA, Rev 1)";
     opts.builtin_rom_sha1 = "532f3307021637474b6dd37da059ca360f612337";
@@ -102,15 +75,18 @@ int main(int argc, char** argv) {
     opts.launcher_save_path = "saves/super_mario_advance_4_usa_rev1.sav";
     opts.launcher_expose_widescreen = false;
     opts.launcher_expose_adaptive_view = false;
+}
 
-#if defined(GBAGAME_RECOMP_UI)
-    std::vector<std::string> args(argv, argv + argc);
-    if (game_launcher_preboot(args, opts)) return 0;
-    std::vector<char*> av;
-    av.reserve(args.size());
-    for (auto& arg : args) av.push_back(arg.data());
-    return gbarecomp::run_game(static_cast<int>(av.size()), av.data(), opts);
-#else
-    return gbarecomp::run_game(argc, argv, opts);
-#endif
+int prepare_arguments(std::vector<std::string>&, gbarecomp::RunOptions&, bool) {
+    if (!smb3::register_entity_view_state()) {
+        std::fprintf(stderr, "Unable to register the entity-view state provider.\n");
+        return 1;
+    }
+    return -1;
+}
+
+} // namespace
+
+namespace gbarecomp {
+GameEntry game_entry() { return {configure, prepare_arguments}; }
 }

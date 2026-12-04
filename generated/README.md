@@ -1,7 +1,5 @@
 # Generated code
 
-This directory is populated locally by `tools/regen.ps1` from a
-user-provided, hash-verified ROM.
-
-Generated translations are derived from copyrighted ROM data and are
-intentionally excluded from version control.
+The engine build entry generates translated game code under the selected build
+directory. Generated translation units and BIOS output are never committed.
+Change title metadata or the shared recompiler, then rebuild through the engine.
