@@ -59,6 +59,7 @@ int dispatch_flash_stack_variant(uint32_t pc, int thumb) {
 namespace {
 void configure(gbarecomp::RunOptions& opts, bool mobile) {
     g_runtime_ram_dispatch_hook = &dispatch_flash_stack_variant;
+    opts.bios_free_supported = false;
     opts.launcher_game_version = GBARECOMP_GAME_VERSION;
     opts.builtin_game_name = "Super Mario Advance 4: Super Mario Bros. 3 (USA, Rev 1)";
     opts.builtin_rom_sha1 = "532f3307021637474b6dd37da059ca360f612337";
